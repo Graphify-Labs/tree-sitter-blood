@@ -1291,8 +1291,13 @@
                   "type": "FIELD",
                   "name": "name",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "string"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_test_name"
+                    },
+                    "named": true,
+                    "value": "string"
                   }
                 },
                 {
@@ -1320,8 +1325,13 @@
                   "type": "FIELD",
                   "name": "name",
                   "content": {
-                    "type": "SYMBOL",
-                    "name": "string"
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_test_name"
+                    },
+                    "named": true,
+                    "value": "string"
                   }
                 },
                 {
@@ -8118,6 +8128,59 @@
               {
                 "type": "SYMBOL",
                 "name": "interpolation_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "escape_sequence"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "string_dollar"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "string_dollar_raw"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "string_content"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "\""
+        }
+      ]
+    },
+    "_test_name": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "\""
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "interpolation_name"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "TOKEN",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "\\$\\{"
+                  }
+                },
+                "named": true,
+                "value": "string_dollar_raw"
               },
               {
                 "type": "SYMBOL",
