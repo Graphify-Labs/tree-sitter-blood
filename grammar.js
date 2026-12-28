@@ -90,6 +90,7 @@ module.exports = grammar({
     $._no_postfix_brace,
     $._no_detached_dot,
     $._no_member_dot,
+    $._type_args_lt,
     $._error_sentinel,
   ],
 
@@ -697,6 +698,7 @@ module.exports = grammar({
         ['==', PREC.EQUAL],
         ['!=', PREC.EQUAL],
         ['<', PREC.COMPARE],
+        [alias($._type_args_lt, '<'), PREC.COMPARE],
         ['<=', PREC.COMPARE],
         ['>', PREC.COMPARE],
         ['>=', PREC.COMPARE],
@@ -901,8 +903,10 @@ module.exports = grammar({
     // Items require a comma or newline separator (`parse_expr_type_args` in
     // `compiler/syntax/parse/closure.blood`) so same-line expressions such as
     // `foo(x < f<T>(), g<U>(), y > (z))` cannot merge into one type-arg list.
+    // `_type_args_lt` is a `<` that few others follow unclosed (src/scanner.c), which
+    // bounds the fork against `binary_expr`; past that it is only a comparison.
     type_arguments: $ => prec.dynamic(1, seq(
-      '<',
+      alias($._type_args_lt, '<'),
       optional(seq(
         $._type_argument,
         repeat(seq(choice(',', $._type_arg_nl), $._type_argument)),
