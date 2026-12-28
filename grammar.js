@@ -331,8 +331,8 @@ module.exports = grammar({
     test_item: $ => seq(
       optional($._item_head),
       choice(
-        seq('test', field('name', $.string), optional($.parameters)),
-        seq('prop', field('name', $.string), optional($.parameters), optional(seq('where', field('guard', $._expr)))),
+        seq('test', field('name', alias($._test_name, $.string)), optional($.parameters)),
+        seq('prop', field('name', alias($._test_name, $.string)), optional($.parameters), optional(seq('where', field('guard', $._expr)))),
       ),
       optional(seq('provide', $._provide_list)),
       field('body', alias($._header_block, $.block)),
@@ -1314,6 +1314,21 @@ module.exports = grammar({
       repeat(choice(
         $.interpolation_name,
         $.interpolation_expression,
+        $.escape_sequence,
+        $.string_dollar,
+        $.string_dollar_raw,
+        $.string_content,
+      )),
+      '"',
+    ),
+
+    // The name of a `test` or `prop` is plain text (`item_test_name_decode` in
+    // `parse/item.blood`): `${...}` in it is not code, so what it holds is not parsed.
+    _test_name: $ => seq(
+      '"',
+      repeat(choice(
+        $.interpolation_name,
+        alias(token(/\$\{/), $.string_dollar_raw),
         $.escape_sequence,
         $.string_dollar,
         $.string_dollar_raw,
