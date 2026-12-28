@@ -1,0 +1,20 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "blood",
+      "camelcase": "Blood",
+      "scope": "source.blood",
+      "file-types": ["blood"],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^blood$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Blood grammar for tree-sitter (Graphify fork of anomalyco/blood)",
+    "authors": [{"name": "Graphify Labs"}, {"name": "Anomaly (original grammar)"}]
+  },
+  "bindings": { "python": true, "c": true }
+}
