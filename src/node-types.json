@@ -9841,6 +9841,52 @@
     }
   },
   {
+    "type": "prefixed_string",
+    "named": true,
+    "fields": {
+      "prefix": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "escape_sequence",
+          "named": true
+        },
+        {
+          "type": "interpolation_expression",
+          "named": true
+        },
+        {
+          "type": "interpolation_name",
+          "named": true
+        },
+        {
+          "type": "string_content",
+          "named": true
+        },
+        {
+          "type": "string_dollar",
+          "named": true
+        },
+        {
+          "type": "string_dollar_raw",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "primary",
     "named": true,
     "fields": {},
@@ -9886,6 +9932,10 @@
         },
         {
           "type": "path",
+          "named": true
+        },
+        {
+          "type": "prefixed_string",
           "named": true
         },
         {

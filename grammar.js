@@ -917,6 +917,7 @@ module.exports = grammar({
     _literal: $ => choice(
       $.number,
       $.string,
+      $.prefixed_string,
       $.raw_string,
       $.block_string,
       $.bytes_string,
@@ -1310,6 +1311,25 @@ module.exports = grammar({
 
     string: $ => seq(
       '"',
+      repeat(choice(
+        $.interpolation_name,
+        $.interpolation_expression,
+        $.escape_sequence,
+        $.string_dollar,
+        $.string_dollar_raw,
+        $.string_content,
+      )),
+      '"',
+    ),
+
+    // An identifier-prefixed string interpolator, Scala-style: `sql"SELECT ..."`,
+    // `re"[0-9]+"`. The opening quote is `token.immediate` so the prefix must
+    // abut the string (a bare identifier then a separate string stays two
+    // expressions). The body is the ordinary string body, so interpolation
+    // (`$id`, `${expr}`) works inside a prefixed string too.
+    prefixed_string: $ => seq(
+      field('prefix', $.identifier),
+      token.immediate('"'),
       repeat(choice(
         $.interpolation_name,
         $.interpolation_expression,

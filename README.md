@@ -11,6 +11,13 @@
   <a href="https://github.com/Graphify-Labs"><b>GitHub</b></a>
 </p>
 
+<p align="center">
+  <a href="https://pypi.org/project/tree-sitter-blood/"><img src="https://img.shields.io/pypi/v/tree-sitter-blood.svg" alt="PyPI version"></a>
+  <a href="https://pepy.tech/project/tree-sitter-blood"><img src="https://static.pepy.tech/badge/tree-sitter-blood" alt="PyPI downloads"></a>
+  <a href="https://pypi.org/project/tree-sitter-blood/"><img src="https://img.shields.io/pypi/pyversions/tree-sitter-blood.svg" alt="Python versions"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/pypi/l/tree-sitter-blood.svg" alt="License: MIT"></a>
+</p>
+
 A [tree-sitter](https://tree-sitter.github.io/) grammar for the
 [Blood](https://github.com/anomalyco/blood) programming language, packaged with
 ready-to-use Python bindings.
@@ -22,7 +29,8 @@ surface is Rust-like (`fn` / `struct` / `enum` / `trait` / `impl` / `type` /
 `std.sys.Fs.open()` in place of imports) with a few Blood-specific additions:
 `service` / `layer` / `bundle` items, effect clauses
 (`needs { ... }` / `fails { ... }` / `provide { ... }`) between a function's
-return type and its body, and string interpolation (`"${expr}"`).
+return type and its body, string interpolation (`"${expr}"`), and
+identifier-prefixed string interpolators such as `sql"... $id ..."`.
 
 This repository is a fork of Anomaly's preview grammar
 (`editors/tree-sitter`), kept in sync with the language and extended with a
