@@ -35,3 +35,29 @@ jobs:
           assert not tree.root_node.has_error
           print('OK: sdist builds, imports, and parses')
           "
+      - name: Regression checks
+        timeout-minutes: 2
+        run: |
+          cat > /tmp/check.py <<'PY'
+          import tree_sitter_blood
+          from tree_sitter import Language, Parser
+
+          def parse(source):
+              return Parser(Language(tree_sitter_blood.language())).parse(source.encode()).root_node
+
+          # A test name is plain text.
+          for name in ("wraps ${...} and $x", "supports $0, ${0}, $$ and a bare $", "$name"):
+              assert not parse(f'test "{name}" {{ f() }}').has_error, name
+          # Type arguments and comparisons still read as they did.
+          for code, kind in (("f<Vec<Vec<u64>>>(x)", "generic_call_expr"), ("a < b", "binary_expr"),
+                             ("a << b", "binary_expr"), ("a <= b", "binary_expr"),
+                             ("f<[u64; 1" + " << 1" * 40 + "]>(x)", "generic_call_expr")):
+              root = parse(f"fn g() {{ {code} }}")
+              assert not root.has_error and kind in str(root), code
+          # Thousands of open angle brackets hung the parser: the step times out if they do.
+          for unit in ("a<b", "a<", "a < b\n", "a<b // >\n", "a<b // \\\n", "a<" + " " * 130,
+                       "a<[u8; 1>>0]\n"):
+              parse("fn f() { " + unit * 30_000)
+          print("OK")
+          PY
+          /tmp/v/bin/python /tmp/check.py
