@@ -90,6 +90,8 @@ code graph for Blood projects.
   `node-types.json`) and the external scanner (`scanner.c`).
 - `queries/` -- highlight, bracket, indent and outline queries.
 - `bindings/python/` -- the Python binding.
+- [`AGENTS.md`](AGENTS.md) -- a concise, structured version of this guide for
+  coding agents (Claude Code, Codex, opencode).
 
 To regenerate the parser after editing `grammar.js`:
 
