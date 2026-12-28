@@ -1,4 +1,15 @@
-# tree-sitter-blood
+<p align="center">
+  <a href="https://github.com/Graphify-Labs/tree-sitter-blood"><img src="https://raw.githubusercontent.com/Graphify-Labs/tree-sitter-blood/master/assets/banner.png" alt="tree-sitter-blood" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://graphify.com"><b>Website</b></a> &nbsp;&middot;&nbsp;
+  <a href="https://docs.graphify.com"><b>Docs</b></a> &nbsp;&middot;&nbsp;
+  <a href="https://discord.gg/graphify"><b>Discord</b></a> &nbsp;&middot;&nbsp;
+  <a href="https://www.youtube.com/@graphifylabs"><b>YouTube</b></a> &nbsp;&middot;&nbsp;
+  <a href="https://www.linkedin.com/company/graphify-labs"><b>LinkedIn</b></a> &nbsp;&middot;&nbsp;
+  <a href="https://github.com/Graphify-Labs"><b>GitHub</b></a>
+</p>
 
 A [tree-sitter](https://tree-sitter.github.io/) grammar for the
 [Blood](https://github.com/anomalyco/blood) programming language, packaged with

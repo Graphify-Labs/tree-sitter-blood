@@ -1,0 +1,13 @@
+include tree-sitter.json
+include grammar.js
+include LICENSE
+include NOTICE
+include README.md
+include src/*.c
+include src/*.json
+include src/tree_sitter/*.h
+graft queries
+graft bindings
+recursive-include bindings/python *.pyi py.typed
+prune build
+prune dist

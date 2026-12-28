@@ -1,14 +1,35 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=62.4.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "tree-sitter-blood"
 version = "0.1.0"
 description = "Blood grammar for tree-sitter (Graphify Labs fork of anomalyco/blood)"
+keywords = ["incremental", "parsing", "tree-sitter", "blood"]
+readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
-classifiers = ["Topic :: Software Development :: Compilers"]
+authors = [
+  { name = "Graphify Labs" },
+  { name = "Anomaly (original grammar)" },
+]
+classifiers = [
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Compilers",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Graphify-Labs/tree-sitter-blood"
+Repository = "https://github.com/Graphify-Labs/tree-sitter-blood"
+"Graphify" = "https://graphify.com"
 
 [project.optional-dependencies]
 core = ["tree-sitter>=0.22"]
+
+[tool.cibuildwheel]
+build = "cp39-*"
+build-frontend = "build"

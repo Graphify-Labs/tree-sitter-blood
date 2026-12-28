@@ -1,0 +1,37 @@
+name: CI
+
+# Fast sanity check on every push / PR: the sdist builds self-contained, the
+# extension compiles, and the grammar imports and parses. The full platform
+# wheel matrix lives in publish.yml and runs on release.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: pipx run build
+      - name: Install from the sdist (no prebuilt wheel) and parse
+        run: |
+          python -m venv /tmp/v
+          /tmp/v/bin/pip install --no-binary tree-sitter-blood dist/*.tar.gz tree-sitter
+          /tmp/v/bin/python -c "
+          import tree_sitter_blood
+          from tree_sitter import Language, Parser
+          tree = Parser(Language(tree_sitter_blood.language())).parse(
+              b'namespace a;\nfn f(x: u64) -> u64 { g(x) }\n')
+          assert tree.root_node.type == 'source_file'
+          assert not tree.root_node.has_error
+          print('OK: sdist builds, imports, and parses')
+          "

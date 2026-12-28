@@ -1,0 +1,12 @@
+# Build artifacts
+/dist/
+/build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*.so
+*.o
+.cache/
+
+# Node/tree-sitter local
+node_modules/
