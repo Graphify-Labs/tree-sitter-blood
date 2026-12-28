@@ -22,11 +22,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Linux + Windows prebuilt wheels. macOS is intentionally omitted: the
+        # Linux (x86_64 and arm64) + Windows prebuilt wheels. macOS is intentionally omitted: the
         # GitHub-hosted macOS runner pool queues for many minutes and the
         # package is a tiny abi3 C extension that builds from the sdist in a
         # couple of seconds, so Mac users install from source with no real cost.
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Build wheels
