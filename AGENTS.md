@@ -60,10 +60,13 @@ tree-sitter parse path/to/file.blood
 ```
 
 Validate grammar changes against the Blood corpus before committing: a change
-that fixes one construct can shift node boundaries elsewhere. Known open issue:
-`requires`/effect-clause expressions that end in a call greedily absorb the
-function body as a trailing-block call (`call_block_expr`), leaving the `body`
-field unset on ~0.3% of functions.
+that fixes one construct can shift node boundaries elsewhere. Note the
+optional-body tie: a function body is optional, so after `fn f(...) requires EXPR`
+a trailing `{ ... }` could be the body or (when EXPR ends in a call) a
+`call_block_expr` trailing block inside the clause. `requires`/`ensures` are
+predicate expressions that never end in a trailing-block call, so `_fn_body`
+carries a positive `prec.dynamic` that resolves the tie toward the body; keep
+that when touching clauses or `call_block_expr`.
 
 ## AST shape (for consumers)
 

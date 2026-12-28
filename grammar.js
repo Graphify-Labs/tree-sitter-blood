@@ -199,8 +199,17 @@ module.exports = grammar({
       optional(seq('->', field('return', $._type))),
     ),
 
+    // A function body is optional, so after `fn f(...) requires EXPR` a trailing
+    // `{ ... }` is ambiguous: it is the body, or (when EXPR ends in a call) the
+    // trailing block of a `call_block_expr` inside the `requires`/`ensures`
+    // clause, which would leave `body` unset. `if`/`while` do not hit this -- their
+    // body is mandatory, so the absorbing parse is simply invalid -- but `fn`'s is
+    // optional, so both parses are valid and tie. `requires`/`ensures` are
+    // predicate expressions that never legitimately end in a trailing-block call,
+    // so a positive dynamic precedence on the body resolves the tie toward the
+    // body in every real case.
     _fn_body: $ => choice(
-      field('body', alias($._header_block, $.block)),
+      prec.dynamic(1, field('body', alias($._header_block, $.block))),
       seq('=', field('body', choice($._expr, $.attribute)), optional(';')),
       ';',
     ),

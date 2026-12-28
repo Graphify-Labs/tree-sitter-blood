@@ -371,16 +371,20 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "FIELD",
-          "name": "body",
+          "type": "PREC_DYNAMIC",
+          "value": 1,
           "content": {
-            "type": "ALIAS",
+            "type": "FIELD",
+            "name": "body",
             "content": {
-              "type": "SYMBOL",
-              "name": "_header_block"
-            },
-            "named": true,
-            "value": "block"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_header_block"
+              },
+              "named": true,
+              "value": "block"
+            }
           }
         },
         {
