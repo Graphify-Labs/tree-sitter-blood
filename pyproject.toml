@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tree-sitter-blood"
-version = "0.1.2"
+version = "0.1.3"
 description = "Blood grammar for tree-sitter (Graphify Labs fork of anomalyco/blood)"
 keywords = ["incremental", "parsing", "tree-sitter", "blood"]
 readme = "README.md"
