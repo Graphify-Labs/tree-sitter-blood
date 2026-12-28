@@ -66,6 +66,9 @@
 ///   `let assert` so `.Variant` and `.{` always start the operand or pattern
 ///   (`parse_try_kind` and `let_assert_marker_follows` in
 ///   `parse/control.blood`).
+/// - `TYPE_ARGS_LT`: a `<` that may open type arguments. Withheld when more than
+///   `MAX_OPEN_ANGLES` others follow it unclosed: each one forks the parser, and
+///   thousands left open (`a<b` repeated) took it minutes, past any timeout.
 /// - `ERROR_SENTINEL`: never emitted; lets the scanner back out cleanly during
 ///   Tree-sitter error recovery when all `valid_symbols` are enabled.
 
@@ -84,10 +87,11 @@ enum TokenType {
   NO_POSTFIX_BRACE,
   NO_DETACHED_DOT,
   NO_MEMBER_DOT,
+  TYPE_ARGS_LT,
   ERROR_SENTINEL,
 };
 
-enum { MAX_NEST_DEPTH = 64, MAX_LOOKAHEAD = 4096 };
+enum { MAX_NEST_DEPTH = 64, MAX_LOOKAHEAD = 4096, MAX_OPEN_ANGLES = 32 };
 enum RawStringResult { RAW_NONE, RAW_OK, RAW_ERR };
 enum IdentKind { IDENT_NONE, IDENT_PLAIN, IDENT_RAW };
 enum StringInterp { INTERP_NONE, INTERP_ALLOW };
@@ -592,6 +596,46 @@ static bool scan_closure_header(TSLexer *lexer) {
   }
 }
 
+/// Returns true when a `<` is closed within `MAX_LOOKAHEAD` characters, or the
+/// file ends first, with at most `MAX_OPEN_ANGLES` open on the way. A `>` closes
+/// a `<` in the same brackets. Comments and literals are stepped over, roughly:
+/// exactness does not matter at a depth and a length no real type arguments have.
+static bool angle_may_close(TSLexer *lexer) {
+  int32_t opened_in[MAX_OPEN_ANGLES + 1] = {0};  // brackets around each open `<`
+  size_t depth = 1;
+  int32_t brackets = 0;
+  int32_t prev = '<';
+  int32_t skip_to = 0;  // the quote or newline ending what is stepped over
+  for (size_t i = 0; i < MAX_LOOKAHEAD && !lexer->eof(lexer); i++) {
+    int32_t c = lexer->lookahead;
+    if (skip_to != 0) {
+      if (c == skip_to && (c == '\n' || prev != '\\')) skip_to = 0;
+    } else if (c == '/' && prev == '/') {
+      skip_to = '\n';
+    } else if (c == '"' || c == '\'') {
+      skip_to = c;
+    } else if (c == '(' || c == '[' || c == '{') {
+      brackets++;
+    } else if (c == ')' || c == ']' || c == '}') {
+      brackets--;
+      while (depth > 0 && opened_in[depth - 1] > brackets) depth--;
+      if (depth == 0) return false;
+    } else if (prev == '<' && (c == '<' || c == '=')) {
+      if (--depth == 0) return true;  // `<<` and `<=` open nothing
+      c = 0;
+    } else if (c == '<') {
+      if (depth == MAX_OPEN_ANGLES) return false;
+      opened_in[depth++] = brackets;
+    } else if (c == '>' && prev != '-' && prev != '=' &&
+               opened_in[depth - 1] == brackets) {
+      if (--depth == 0) return true;
+    }
+    prev = (c == '\\' && prev == '\\') ? 0 : c;
+    lexer->advance(lexer, false);
+  }
+  return lexer->eof(lexer);
+}
+
 bool tree_sitter_blood_external_scanner_scan(void *payload, TSLexer *lexer,
                                              const bool *valid_symbols) {
   (void)payload;
@@ -612,7 +656,7 @@ bool tree_sitter_blood_external_scanner_scan(void *payload, TSLexer *lexer,
       !valid_symbols[NO_NL_LPAREN] && !valid_symbols[NO_NL_CLOSURE_LBRACE] &&
       !valid_symbols[MEMBER_DOT] && !valid_symbols[VIEW_EOL] &&
       !valid_symbols[APPLIED_END] && !valid_symbols[APPLIED_LBRACE] &&
-      !valid_symbols[TYPE_ARG_NL]) {
+      !valid_symbols[TYPE_ARG_NL] && !valid_symbols[TYPE_ARGS_LT]) {
     return false;
   }
 
@@ -719,6 +763,16 @@ bool tree_sitter_blood_external_scanner_scan(void *payload, TSLexer *lexer,
       lexer->result_symbol = TYPE_ARG_NL;
       return true;
     }
+  }
+
+  if (valid_symbols[TYPE_ARGS_LT] && lexer->lookahead == '<') {
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    // `<<`, `<=` and `<<=` are operators.
+    if (lexer->lookahead == '<' || lexer->lookahead == '=') return false;
+    if (!angle_may_close(lexer)) return false;
+    lexer->result_symbol = TYPE_ARGS_LT;
+    return true;
   }
 
   if (valid_symbols[VIEW_EOL] && lexer->lookahead == 'v') {
