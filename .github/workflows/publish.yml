@@ -22,16 +22,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-13, windows-latest]
+        # Linux + Windows prebuilt wheels. macOS is intentionally omitted: the
+        # GitHub-hosted macOS runner pool queues for many minutes and the
+        # package is a tiny abi3 C extension that builds from the sdist in a
+        # couple of seconds, so Mac users install from source with no real cost.
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - name: Build wheels
         uses: pypa/cibuildwheel@v3.4.1
-        env:
-          # Build both macOS arches on the Intel runner (the arm64 runner label
-          # is not available on this org plan). abi3 wheels cross-compile fine;
-          # cibuildwheel skips the arm64 test step on an x86_64 host.
-          CIBW_ARCHES_MACOS: "x86_64 arm64"
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-${{ matrix.os }}
