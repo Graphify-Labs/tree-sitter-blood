@@ -1,0 +1,1801 @@
+================================================================================
+namespace item
+================================================================================
+namespace app.util
+
+pub fn f() -> u64 { 0 }
+---
+
+(source_file
+  (namespace_item
+    (identifier)
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters)
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (number))))))
+
+================================================================================
+function with needs clause
+================================================================================
+namespace snip
+
+pub fn now_ns() -> u64 needs { std.sys.Clock } {
+    std.sys.Clock.now()
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters)
+    return: (scalar_type)
+    (needs_clause
+      (brace_list
+        (identifier)
+        (identifier)
+        (identifier)))
+    body: (block
+      (statement
+        (call_expr
+          function: (member_expr
+            object: (member_expr
+              object: (member_expr
+                object: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))
+                property: (identifier))
+              property: (identifier))
+            property: (identifier)))))))
+
+================================================================================
+function with fails clause
+================================================================================
+namespace snip
+
+@derive(Copy, Show)
+pub struct TooBig { pub n: u64 }
+
+pub fn checked(n: u64) -> u64 fails { TooBig } {
+    if n > 100 { fail TooBig { n } } else { n }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (struct_item
+    (attribute
+      (identifier)
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))
+    (visibility)
+    name: (identifier)
+    (field
+      (visibility)
+      name: (identifier)
+      type: (scalar_type)))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (fails_clause
+      (brace_list
+        (identifier)))
+    body: (block
+      (statement
+        (if_expr
+          condition: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number)))
+          then: (block
+            (statement
+              (fail_expr
+                (construct_expr
+                  (path
+                    (path_segment
+                      name: (identifier)))
+                  (field_initializer
+                    name: (identifier))))))
+          else: (block
+            (statement
+              (primary
+                (path
+                  (path_segment
+                    name: (identifier)))))))))))
+
+================================================================================
+function with requires clause tied to body
+================================================================================
+namespace snip
+
+pub fn pred(x: u64) -> bool { x > 0 }
+
+pub fn g(x: u64) -> u64 requires pred(x) {
+    x
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (binary_expr
+          left: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          right: (primary
+            (number))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (requires_clause
+      (call_expr
+        function: (primary
+          (path
+            (path_segment
+              name: (identifier))))
+        (argument
+          value: (primary
+            (path
+              (path_segment
+                name: (identifier)))))))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))))
+
+================================================================================
+function with requires and ensures clauses
+================================================================================
+namespace snip
+
+pub fn g(x: u64) -> u64 requires x > 0 ensures { r => r > 0 } {
+    x + 1
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (requires_clause
+      (binary_expr
+        left: (primary
+          (path
+            (path_segment
+              name: (identifier))))
+        right: (primary
+          (number))))
+    (ensures_clause
+      (block
+        (block_params
+          name: (identifier))
+        (statement
+          (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number))))))
+    body: (block
+      (statement
+        (binary_expr
+          left: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          right: (primary
+            (number)))))))
+
+================================================================================
+struct with derive and default field
+================================================================================
+namespace snip
+
+@derive(Copy, Eq, Show)
+pub struct Pair { pub left: u64, pub right: u64 = 0 }
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (struct_item
+    (attribute
+      (identifier)
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))
+    (visibility)
+    name: (identifier)
+    (field
+      (visibility)
+      name: (identifier)
+      type: (scalar_type))
+    (field
+      (visibility)
+      name: (identifier)
+      type: (scalar_type)
+      default: (primary
+        (number)))))
+
+================================================================================
+enum with unit, tuple and struct variants
+================================================================================
+namespace snip
+
+@derive(Copy, Eq, Show)
+pub enum Shape {
+    Circle { r: u64 },
+    Rect(u64, u64),
+    Empty,
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (enum_item
+    (attribute
+      (identifier)
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))
+    (visibility)
+    name: (identifier)
+    (variant
+      name: (identifier)
+      (field
+        name: (identifier)
+        type: (scalar_type)))
+    (variant
+      name: (identifier)
+      (scalar_type)
+      (scalar_type))
+    (variant
+      name: (identifier))))
+
+================================================================================
+trait item
+================================================================================
+namespace snip
+
+pub trait Area {
+    fn area(a: Self) -> u64
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (trait_item
+    (visibility)
+    name: (identifier)
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (self_type)))
+      return: (scalar_type))))
+
+================================================================================
+service item
+================================================================================
+namespace snip
+
+pub service Greeter {
+    fn greet(name: str) -> str
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (service_item
+    (visibility)
+    name: (identifier)
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (scalar_type)))
+      return: (scalar_type))))
+
+================================================================================
+layer implementing a service
+================================================================================
+namespace snip
+
+pub service Greeter {
+    fn greet(name: str) -> str
+}
+
+pub layer SimpleGreeter: Greeter {
+    fn greet(name: str) -> str { name.clone() }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (service_item
+    (visibility)
+    name: (identifier)
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (scalar_type)))
+      return: (scalar_type)))
+  (layer_item
+    (visibility)
+    name: (identifier)
+    service: (type_path
+      (type_segment
+        (identifier)))
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (scalar_type)))
+      return: (scalar_type)
+      body: (block
+        (statement
+          (call_expr
+            function: (member_expr
+              object: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              property: (identifier))))))))
+
+================================================================================
+service with default layer
+================================================================================
+namespace snip
+
+pub service Greeter default SimpleGreeter {
+    fn greet(name: str) -> str
+}
+
+pub layer SimpleGreeter: Greeter {
+    fn greet(name: str) -> str { name.clone() }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (service_item
+    (visibility)
+    name: (identifier)
+    default: (type_path
+      (type_segment
+        (identifier)))
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (scalar_type)))
+      return: (scalar_type)))
+  (layer_item
+    (visibility)
+    name: (identifier)
+    service: (type_path
+      (type_segment
+        (identifier)))
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (scalar_type)))
+      return: (scalar_type)
+      body: (block
+        (statement
+          (call_expr
+            function: (member_expr
+              object: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              property: (identifier))))))))
+
+================================================================================
+impl of trait for struct
+================================================================================
+namespace snip
+
+pub trait Area {
+    fn area(a: Self) -> u64
+}
+
+pub struct Sq { pub side: u64 }
+
+impl Area for Sq {
+    fn area(a: Sq) -> u64 { a.side * a.side }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (trait_item
+    (visibility)
+    name: (identifier)
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (self_type)))
+      return: (scalar_type)))
+  (struct_item
+    (visibility)
+    name: (identifier)
+    (field
+      (visibility)
+      name: (identifier)
+      type: (scalar_type)))
+  (impl_item
+    trait: (type_path
+      (type_segment
+        (identifier)))
+    type: (type_path
+      (type_segment
+        (identifier)))
+    (fn_item
+      name: (identifier)
+      parameters: (parameters
+        (parameter
+          name: (identifier)
+          type: (type_path
+            (type_segment
+              (identifier)))))
+      return: (scalar_type)
+      body: (block
+        (statement
+          (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier))
+                (path_segment
+                  name: (identifier))))))))))
+
+================================================================================
+const item
+================================================================================
+namespace snip
+
+pub const MAGIC: [u8; 4] = b"BLD2"
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (const_item
+    (visibility)
+    name: (identifier)
+    type: (array_type
+      (scalar_type)
+      (primary
+        (number)))
+    value: (primary
+      (bytes_string))))
+
+================================================================================
+refinement type alias
+================================================================================
+namespace snip
+
+pub type Percent = u64 where self <= 100
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (type_item
+    (visibility)
+    name: (identifier)
+    value: (scalar_type)
+    (binary_expr
+      left: (primary
+        (self))
+      right: (primary
+        (number)))))
+
+================================================================================
+test item
+================================================================================
+namespace snip
+
+pub fn f() -> u64 { 0 }
+
+test "returns zero" {
+    assert f() == 0
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters)
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (number)))))
+  (test_item
+    name: (string
+      (string_content))
+    body: (block
+      (statement
+        (assert_expr
+          (binary_expr
+            left: (call_expr
+              function: (primary
+                (path
+                  (path_segment
+                    name: (identifier)))))
+            right: (primary
+              (number))))))))
+
+================================================================================
+test item with provide
+================================================================================
+namespace snip
+
+test "clock fixed" {
+    provide { std.sys.Clock.Fixed } {
+        assert std.sys.Clock.now() == 0
+    }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (test_item
+    name: (string
+      (string_content))
+    body: (block
+      (statement
+        (provide_expr
+          (primary
+            (path
+              (path_segment
+                name: (identifier))
+              (path_segment
+                name: (identifier))
+              (path_segment
+                name: (identifier))
+              (path_segment
+                name: (identifier))))
+          body: (block
+            (statement
+              (assert_expr
+                (binary_expr
+                  left: (call_expr
+                    function: (member_expr
+                      object: (member_expr
+                        object: (member_expr
+                          object: (primary
+                            (path
+                              (path_segment
+                                name: (identifier))))
+                          property: (identifier))
+                        property: (identifier))
+                      property: (identifier)))
+                  right: (primary
+                    (number)))))))))))
+
+================================================================================
+match expression
+================================================================================
+namespace snip
+
+@derive(Copy)
+pub enum Shape { Circle { r: u64 }, Empty }
+
+pub fn area(s: Shape) -> u64 {
+    match s {
+        .Circle(r) => 3 * r * r,
+        .Empty => 0,
+    }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (enum_item
+    (attribute
+      (identifier)
+      (attribute_argument
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))
+    (visibility)
+    name: (identifier)
+    (variant
+      name: (identifier)
+      (field
+        name: (identifier)
+        type: (scalar_type)))
+    (variant
+      name: (identifier)))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (match_expr
+          value: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          (match_arm
+            pattern: (call_expr
+              function: (primary
+                (implicit_variant
+                  (identifier)))
+              (argument
+                value: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))))
+            value: (binary_expr
+              left: (binary_expr
+                left: (primary
+                  (number))
+                right: (primary
+                  (path
+                    (path_segment
+                      name: (identifier)))))
+              right: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))))
+          (match_arm
+            pattern: (primary
+              (implicit_variant
+                (identifier)))
+            value: (primary
+              (number))))))))
+
+================================================================================
+for expression
+================================================================================
+namespace snip
+
+pub fn sum(v: Vec<u64>) -> u64 {
+    let t = 0
+    for x in v { t += x }
+    t
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)
+            (type_arguments
+              (scalar_type))))))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (primary
+            (number))))
+      (statement
+        (for_expr
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          iterable: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          body: (block
+            (statement
+              (assignment_expr
+                left: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))
+                right: (primary
+                  (path
+                    (path_segment
+                      name: (identifier)))))))))
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))))
+
+================================================================================
+all scope
+================================================================================
+namespace snip
+
+pub fn add(x: u64, y: u64) -> u64 needs { std.tasks.Tasks } {
+    let (a, b) = all { x * 2, y + 3 }
+    a + b
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type))
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (needs_clause
+      (brace_list
+        (identifier)
+        (identifier)
+        (identifier)))
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (tuple_expr
+              (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              (primary
+                (path
+                  (path_segment
+                    name: (identifier))))))
+          value: (all_expr
+            arm: (binary_expr
+              left: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              right: (primary
+                (number)))
+            arm: (binary_expr
+              left: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              right: (primary
+                (number))))))
+      (statement
+        (binary_expr
+          left: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          right: (primary
+            (path
+              (path_segment
+                name: (identifier)))))))))
+
+================================================================================
+race scope
+================================================================================
+namespace snip
+
+pub fn first(x: u64) -> u64 needs { std.tasks.Tasks } {
+    race { x * 2, x + 3 }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (needs_clause
+      (brace_list
+        (identifier)
+        (identifier)
+        (identifier)))
+    body: (block
+      (statement
+        (race_expr
+          arm: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number)))
+          arm: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number))))))))
+
+================================================================================
+race_ok scope
+================================================================================
+namespace snip
+
+pub fn first_ok(x: u64) -> u64 needs { std.tasks.Tasks } {
+    race_ok { x * 2, x + 3 }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (needs_clause
+      (brace_list
+        (identifier)
+        (identifier)
+        (identifier)))
+    body: (block
+      (statement
+        (race_expr
+          arm: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number)))
+          arm: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number))))))))
+
+================================================================================
+cancellation with scope token
+================================================================================
+namespace snip
+
+pub fn cancellable() -> bool needs { std.tasks.Tasks } {
+    scope {
+        let tok = std.tasks.scope_token()
+        tok.cancel()
+        tok.is_cancelled()
+    }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters)
+    return: (scalar_type)
+    (needs_clause
+      (brace_list
+        (identifier)
+        (identifier)
+        (identifier)))
+    body: (block
+      (statement
+        (scope_expr
+          body: (block
+            (statement
+              (let_statement
+                pattern: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))
+                value: (call_expr
+                  function: (member_expr
+                    object: (member_expr
+                      object: (primary
+                        (path
+                          (path_segment
+                            name: (identifier))))
+                      property: (identifier))
+                    property: (identifier)))))
+            (statement
+              (call_expr
+                function: (member_expr
+                  object: (primary
+                    (path
+                      (path_segment
+                        name: (identifier))))
+                  property: (identifier))))
+            (statement
+              (call_expr
+                function: (member_expr
+                  object: (primary
+                    (path
+                      (path_segment
+                        name: (identifier))))
+                  property: (identifier))))))))))
+
+================================================================================
+scope with fork and join
+================================================================================
+namespace snip
+
+pub fn scoped(x: u64) -> u64 needs { std.tasks.Tasks } {
+    scope {
+        let t = fork { x * 2 }
+        std.tasks.Task.join_ok(move t)
+    }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (needs_clause
+      (brace_list
+        (identifier)
+        (identifier)
+        (identifier)))
+    body: (block
+      (statement
+        (scope_expr
+          body: (block
+            (statement
+              (let_statement
+                pattern: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))
+                value: (fork_expr
+                  body: (block
+                    (statement
+                      (binary_expr
+                        left: (primary
+                          (path
+                            (path_segment
+                              name: (identifier))))
+                        right: (primary
+                          (number))))))))
+            (statement
+              (call_expr
+                function: (member_expr
+                  object: (member_expr
+                    object: (member_expr
+                      object: (primary
+                        (path
+                          (path_segment
+                            name: (identifier))))
+                      property: (identifier))
+                    property: (identifier))
+                  property: (identifier))
+                (argument
+                  value: (unary_expr
+                    (primary
+                      (path
+                        (path_segment
+                          name: (identifier))))))))))))))
+
+================================================================================
+string interpolation
+================================================================================
+namespace snip
+
+pub fn f(name: str, n: u64) -> str {
+    "hi $name (${n + 1}) $$ ${name.len()}"
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type))
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (string
+            (string_content)
+            (interpolation_name)
+            (string_content)
+            (interpolation_expression
+              (binary_expr
+                left: (primary
+                  (path
+                    (path_segment
+                      name: (identifier))))
+                right: (primary
+                  (number))))
+            (string_content)
+            (string_dollar)
+            (string_content)
+            (interpolation_expression
+              (call_expr
+                function: (member_expr
+                  object: (primary
+                    (path
+                      (path_segment
+                        name: (identifier))))
+                  property: (identifier))))))))))
+
+================================================================================
+prefixed string interpolator
+================================================================================
+namespace sql
+
+pub struct Builder { pub s: str }
+
+@interpolator
+pub fn begin(holes: u64, static_bytes: u64) -> Builder { Builder { s: "" } }
+
+pub fn Builder.lit(mut b: Builder, chunk: str) { b.s.push(chunk) }
+pub fn Builder.val<T: std.Show>(mut b: Builder, value: T) { b.s.push(std.text.show(value)) }
+pub fn Builder.finish(move b: Builder) -> str { b.s }
+
+namespace snip
+
+pub fn q(id: u64) -> str {
+    sql"SELECT * FROM t WHERE id = $id"
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (struct_item
+    (visibility)
+    name: (identifier)
+    (field
+      (visibility)
+      name: (identifier)
+      type: (scalar_type)))
+  (fn_item
+    (attribute
+      (identifier))
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type))
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (type_path
+      (type_segment
+        (identifier)))
+    body: (block
+      (statement
+        (construct_expr
+          (path
+            (path_segment
+              name: (identifier)))
+          (field_initializer
+            name: (identifier)
+            value: (primary
+              (string)))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier))))
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    body: (block
+      (statement
+        (call_expr
+          function: (member_expr
+            object: (member_expr
+              object: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              property: (identifier))
+            property: (identifier))
+          (argument
+            value: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    name: (identifier)
+    (type_parameters
+      (type_parameter
+        name: (identifier)
+        (type_path
+          (type_segment
+            (identifier))
+          (type_segment
+            (identifier)))))
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier))))
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    body: (block
+      (statement
+        (call_expr
+          function: (member_expr
+            object: (member_expr
+              object: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              property: (identifier))
+            property: (identifier))
+          (argument
+            value: (call_expr
+              function: (member_expr
+                object: (member_expr
+                  object: (primary
+                    (path
+                      (path_segment
+                        name: (identifier))))
+                  property: (identifier))
+                property: (identifier))
+              (argument
+                value: (primary
+                  (path
+                    (path_segment
+                      name: (identifier)))))))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier))
+            (path_segment
+              name: (identifier)))))))
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (prefixed_string
+            prefix: (identifier)
+            (string_content)
+            (interpolation_name)))))))
+
+================================================================================
+comments
+================================================================================
+namespace snip
+
+// a line comment ending with a backslash \
+pub fn f() -> u64 { 0 }
+
+/// doc comment
+pub fn g() -> u64 { 1 }
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (line_comment)
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters)
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (number)))))
+  (doc_comment)
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters)
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (number))))))
+
+================================================================================
+member chain
+================================================================================
+namespace snip
+
+pub fn g(s: str) -> bool {
+    s.trim().split(",").len() > 0
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (binary_expr
+          left: (call_expr
+            function: (member_expr
+              object: (call_expr
+                function: (member_expr
+                  object: (call_expr
+                    function: (member_expr
+                      object: (primary
+                        (path
+                          (path_segment
+                            name: (identifier))))
+                      property: (identifier)))
+                  property: (identifier))
+                (argument
+                  value: (primary
+                    (string
+                      (string_content)))))
+              property: (identifier)))
+          right: (primary
+            (number)))))))
+
+================================================================================
+type path with generics
+================================================================================
+namespace snip
+
+pub fn f(x: Vec<Vec<u64>>) -> u64 { x.len() }
+
+pub fn g() -> Map<str, u64> { Map.new() }
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)
+            (type_arguments
+              (type_path
+                (type_segment
+                  (identifier)
+                  (type_arguments
+                    (scalar_type)))))))))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (call_expr
+          function: (member_expr
+            object: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            property: (identifier))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters)
+    return: (type_path
+      (type_segment
+        (identifier)
+        (type_arguments
+          (scalar_type)
+          (scalar_type))))
+    body: (block
+      (statement
+        (call_expr
+          function: (member_expr
+            object: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            property: (identifier)))))))
+
+================================================================================
+generic function with trait bound
+================================================================================
+namespace snip
+
+pub fn biggest<T: std.Ord + std.Copy>(a: T, b: T) -> T {
+    match a.cmp(b) { .Less => b, _ => a }
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    (type_parameters
+      (type_parameter
+        name: (identifier)
+        (type_path
+          (type_segment
+            (identifier))
+          (type_segment
+            (identifier)))
+        (type_path
+          (type_segment
+            (identifier))
+          (type_segment
+            (identifier)))))
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier))))
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    return: (type_path
+      (type_segment
+        (identifier)))
+    body: (block
+      (statement
+        (match_expr
+          value: (call_expr
+            function: (member_expr
+              object: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              property: (identifier))
+            (argument
+              value: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))))
+          (match_arm
+            pattern: (primary
+              (implicit_variant
+                (identifier)))
+            value: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))
+          (match_arm
+            pattern: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            value: (primary
+              (path
+                (path_segment
+                  name: (identifier))))))))))
+
+================================================================================
+closure passed to a call
+================================================================================
+namespace snip
+
+pub fn evens(move v: Vec<u64>) -> Vec<u64> {
+    v.retain { x => x % 2 == 0 }
+    v
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)
+            (type_arguments
+              (scalar_type))))))
+    return: (type_path
+      (type_segment
+        (identifier)
+        (type_arguments
+          (scalar_type))))
+    body: (block
+      (statement
+        (call_block_expr
+          function: (member_expr
+            object: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            property: (identifier))
+          body: (block
+            (block_params
+              name: (identifier))
+            (statement
+              (binary_expr
+                left: (binary_expr
+                  left: (primary
+                    (path
+                      (path_segment
+                        name: (identifier))))
+                  right: (primary
+                    (number)))
+                right: (primary
+                  (number)))))))
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier))))))))
+
+================================================================================
+bundle item
+================================================================================
+
+service Greeter default Greeter.Plain {
+    fn greet(name: u64) -> u64
+}
+
+layer Greeter.Plain: Greeter {
+    fn greet(name: u64) -> u64 {
+        name
+    }
+}
+
+bundle Quiet = { Greeter.Plain }
+
+fn shout() -> u64 needs { Greeter } {
+    Greeter.greet(3)
+}
+
+fn main() -> u64 needs { Greeter } {
+    shout()
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (service_item
+    (identifier)
+    (type_path
+      (type_segment
+        (identifier))
+      (type_segment
+        (identifier)))
+    (fn_item
+      (identifier)
+      (parameters
+        (parameter
+          (identifier)
+          (scalar_type)))
+      (scalar_type)))
+  (layer_item
+    (identifier)
+    (identifier)
+    (type_path
+      (type_segment
+        (identifier)))
+    (fn_item
+      (identifier)
+      (parameters
+        (parameter
+          (identifier)
+          (scalar_type)))
+      (scalar_type)
+      (block
+        (statement
+          (primary
+            (path
+              (path_segment
+                (identifier))))))))
+  (bundle_item
+    (identifier)
+    (brace_list
+      (identifier)
+      (identifier)))
+  (fn_item
+    (identifier)
+    (parameters)
+    (scalar_type)
+    (needs_clause
+      (brace_list
+        (identifier)))
+    (block
+      (statement
+        (call_expr
+          (member_expr
+            (primary
+              (path
+                (path_segment
+                  (identifier))))
+            (identifier))
+          (argument
+            (primary
+              (number)))))))
+  (fn_item
+    (identifier)
+    (parameters)
+    (scalar_type)
+    (needs_clause
+      (brace_list
+        (identifier)))
+    (block
+      (statement
+        (call_expr
+          (primary
+            (path
+              (path_segment
+                (identifier)))))))))
+
+================================================================================
+prop test with where guard
+================================================================================
+
+fn clamp(x: u64) -> u64 {
+    if x > 1000 { 1000 } else { x }
+}
+
+prop "clamp never exceeds the cap" (raw: u64) where raw > 0 {
+    assert clamp(raw) <= 1000
+}
+
+fn main() {
+    let _unused = clamp(5)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (fn_item
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (scalar_type)))
+    (scalar_type)
+    (block
+      (statement
+        (if_expr
+          (binary_expr
+            (primary
+              (path
+                (path_segment
+                  (identifier))))
+            (primary
+              (number)))
+          (block
+            (statement
+              (primary
+                (number))))
+          (block
+            (statement
+              (primary
+                (path
+                  (path_segment
+                    (identifier))))))))))
+  (test_item
+    (string
+      (string_content))
+    (parameters
+      (parameter
+        (identifier)
+        (scalar_type)))
+    (binary_expr
+      (primary
+        (path
+          (path_segment
+            (identifier))))
+      (primary
+        (number)))
+    (block
+      (statement
+        (assert_expr
+          (binary_expr
+            (call_expr
+              (primary
+                (path
+                  (path_segment
+                    (identifier))))
+              (argument
+                (primary
+                  (path
+                    (path_segment
+                      (identifier))))))
+            (primary
+              (number)))))))
+  (fn_item
+    (identifier)
+    (parameters)
+    (block
+      (statement
+        (let_statement
+          (primary
+            (path
+              (path_segment
+                (identifier))))
+          (call_expr
+            (primary
+              (path
+                (path_segment
+                  (identifier))))
+            (argument
+              (primary
+                (number)))))))))

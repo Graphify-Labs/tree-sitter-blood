@@ -1,0 +1,702 @@
+================================================================================
+test names are plain text
+================================================================================
+namespace snip
+
+pub fn f() -> u64 { 0 }
+
+test "wraps ${...} and $x" {
+    assert f() == 0
+}
+
+test "supports $0, ${0}, $$ and a bare $" {
+    assert f() == 0
+}
+
+test "$name" {
+    assert f() == 0
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters)
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (number)))))
+  (test_item
+    name: (string
+      (string_content)
+      (string_dollar_raw)
+      (string_content)
+      (interpolation_name))
+    body: (block
+      (statement
+        (assert_expr
+          (binary_expr
+            left: (call_expr
+              function: (primary
+                (path
+                  (path_segment
+                    name: (identifier)))))
+            right: (primary
+              (number)))))))
+  (test_item
+    name: (string
+      (string_content)
+      (string_dollar_raw)
+      (string_content)
+      (string_dollar_raw)
+      (string_content)
+      (string_dollar)
+      (string_content)
+      (string_dollar_raw))
+    body: (block
+      (statement
+        (assert_expr
+          (binary_expr
+            left: (call_expr
+              function: (primary
+                (path
+                  (path_segment
+                    name: (identifier)))))
+            right: (primary
+              (number)))))))
+  (test_item
+    name: (string
+      (interpolation_name))
+    body: (block
+      (statement
+        (assert_expr
+          (binary_expr
+            left: (call_expr
+              function: (primary
+                (path
+                  (path_segment
+                    name: (identifier)))))
+            right: (primary
+              (number))))))))
+
+================================================================================
+requires and ensures clauses do not absorb the function body
+================================================================================
+namespace snip
+
+pub fn pred(x: u64) -> bool { x > 0 }
+
+pub fn g(x: u64) -> u64 requires pred(x) {
+    x
+}
+
+pub fn h(x: u64) -> u64 ensures { r => r > 0 } {
+    x + 1
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (binary_expr
+          left: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          right: (primary
+            (number))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (requires_clause
+      (call_expr
+        function: (primary
+          (path
+            (path_segment
+              name: (identifier))))
+        (argument
+          value: (primary
+            (path
+              (path_segment
+                name: (identifier)))))))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    (ensures_clause
+      (block
+        (block_params
+          name: (identifier))
+        (statement
+          (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number))))))
+    body: (block
+      (statement
+        (binary_expr
+          left: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          right: (primary
+            (number)))))))
+
+================================================================================
+many angle brackets do not hang the parser
+================================================================================
+namespace snip
+
+pub fn id<T>(move x: T) -> T { x }
+
+pub fn stress(move v: Vec<Vec<Vec<u64>>>, a: u64, b: u64) -> bool {
+    let w = id<Vec<Vec<Vec<u64>>>>(move v)
+    let lt = a < b
+    let le = a <= b
+    let gt = a > b
+    let ge = a >= b
+    w.len() > 0 && lt && le && gt && ge
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    (type_parameters
+      (type_parameter
+        name: (identifier)))
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    return: (type_path
+      (type_segment
+        (identifier)))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)
+            (type_arguments
+              (type_path
+                (type_segment
+                  (identifier)
+                  (type_arguments
+                    (type_path
+                      (type_segment
+                        (identifier)
+                        (type_arguments
+                          (scalar_type)))))))))))
+      (parameter
+        name: (identifier)
+        type: (scalar_type))
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (generic_call_expr
+            function: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            (type_arguments
+              (type_path
+                (type_segment
+                  (identifier)
+                  (type_arguments
+                    (type_path
+                      (type_segment
+                        (identifier)
+                        (type_arguments
+                          (type_path
+                            (type_segment
+                              (identifier)
+                              (type_arguments
+                                (scalar_type)))))))))))
+            (argument
+              value: (unary_expr
+                (primary
+                  (path
+                    (path_segment
+                      name: (identifier)))))))))
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (binary_expr
+          left: (binary_expr
+            left: (binary_expr
+              left: (binary_expr
+                left: (binary_expr
+                  left: (call_expr
+                    function: (member_expr
+                      object: (primary
+                        (path
+                          (path_segment
+                            name: (identifier))))
+                      property: (identifier)))
+                  right: (primary
+                    (number)))
+                right: (primary
+                  (path
+                    (path_segment
+                      name: (identifier)))))
+              right: (primary
+                (path
+                  (path_segment
+                    name: (identifier)))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))
+          right: (primary
+            (path
+              (path_segment
+                name: (identifier)))))))))
+
+================================================================================
+identifier-prefixed string interpolator
+================================================================================
+namespace sql
+
+pub struct Builder { pub s: str }
+
+@interpolator
+pub fn begin(holes: u64, static_bytes: u64) -> Builder { Builder { s: "" } }
+
+pub fn Builder.lit(mut b: Builder, chunk: str) { b.s.push(chunk) }
+pub fn Builder.val<T: std.Show>(mut b: Builder, value: T) { b.s.push(std.text.show(value)) }
+pub fn Builder.finish(move b: Builder) -> str { b.s }
+
+namespace snip
+
+pub fn q(id: u64) -> str {
+    sql"SELECT * FROM t WHERE id = $id"
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (struct_item
+    (visibility)
+    name: (identifier)
+    (field
+      (visibility)
+      name: (identifier)
+      type: (scalar_type)))
+  (fn_item
+    (attribute
+      (identifier))
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type))
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (type_path
+      (type_segment
+        (identifier)))
+    body: (block
+      (statement
+        (construct_expr
+          (path
+            (path_segment
+              name: (identifier)))
+          (field_initializer
+            name: (identifier)
+            value: (primary
+              (string)))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier))))
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    body: (block
+      (statement
+        (call_expr
+          function: (member_expr
+            object: (member_expr
+              object: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              property: (identifier))
+            property: (identifier))
+          (argument
+            value: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    name: (identifier)
+    (type_parameters
+      (type_parameter
+        name: (identifier)
+        (type_path
+          (type_segment
+            (identifier))
+          (type_segment
+            (identifier)))))
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier))))
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    body: (block
+      (statement
+        (call_expr
+          function: (member_expr
+            object: (member_expr
+              object: (primary
+                (path
+                  (path_segment
+                    name: (identifier))))
+              property: (identifier))
+            property: (identifier))
+          (argument
+            value: (call_expr
+              function: (member_expr
+                object: (member_expr
+                  object: (primary
+                    (path
+                      (path_segment
+                        name: (identifier))))
+                  property: (identifier))
+                property: (identifier))
+              (argument
+                value: (primary
+                  (path
+                    (path_segment
+                      name: (identifier)))))))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier))
+            (path_segment
+              name: (identifier)))))))
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (primary
+          (prefixed_string
+            prefix: (identifier)
+            (string_content)
+            (interpolation_name)))))))
+
+================================================================================
+type arguments versus comparisons
+================================================================================
+namespace snip
+
+pub fn id<T>(move x: T) -> T { x }
+
+pub fn use_generics(move v: Vec<Vec<u64>>, a: u64, b: u64) -> bool {
+    let w = id<Vec<Vec<u64>>>(move v)
+    let cmp1 = a < b
+    let cmp2 = a << b
+    let cmp3 = a <= b
+    w.len() > 0 && cmp1 && cmp3 && cmp2 >= 0
+}
+---
+
+(source_file
+  (namespace_item
+    (identifier))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    (type_parameters
+      (type_parameter
+        name: (identifier)))
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)))))
+    return: (type_path
+      (type_segment
+        (identifier)))
+    body: (block
+      (statement
+        (primary
+          (path
+            (path_segment
+              name: (identifier)))))))
+  (fn_item
+    (visibility)
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (type_path
+          (type_segment
+            (identifier)
+            (type_arguments
+              (type_path
+                (type_segment
+                  (identifier)
+                  (type_arguments
+                    (scalar_type))))))))
+      (parameter
+        name: (identifier)
+        type: (scalar_type))
+      (parameter
+        name: (identifier)
+        type: (scalar_type)))
+    return: (scalar_type)
+    body: (block
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (generic_call_expr
+            function: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            (type_arguments
+              (type_path
+                (type_segment
+                  (identifier)
+                  (type_arguments
+                    (type_path
+                      (type_segment
+                        (identifier)
+                        (type_arguments
+                          (scalar_type))))))))
+            (argument
+              value: (unary_expr
+                (primary
+                  (path
+                    (path_segment
+                      name: (identifier)))))))))
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (let_statement
+          pattern: (primary
+            (path
+              (path_segment
+                name: (identifier))))
+          value: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))))
+      (statement
+        (binary_expr
+          left: (binary_expr
+            left: (binary_expr
+              left: (binary_expr
+                left: (call_expr
+                  function: (member_expr
+                    object: (primary
+                      (path
+                        (path_segment
+                          name: (identifier))))
+                    property: (identifier)))
+                right: (primary
+                  (number)))
+              right: (primary
+                (path
+                  (path_segment
+                    name: (identifier)))))
+            right: (primary
+              (path
+                (path_segment
+                  name: (identifier)))))
+          right: (binary_expr
+            left: (primary
+              (path
+                (path_segment
+                  name: (identifier))))
+            right: (primary
+              (number))))))))
