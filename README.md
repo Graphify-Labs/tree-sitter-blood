@@ -14,7 +14,6 @@
 <p align="center">
   <a href="https://pypi.org/project/tree-sitter-blood/"><img src="https://img.shields.io/pypi/v/tree-sitter-blood.svg" alt="PyPI version"></a>
   <a href="https://pepy.tech/project/tree-sitter-blood"><img src="https://static.pepy.tech/badge/tree-sitter-blood" alt="PyPI downloads"></a>
-  <a href="https://pypi.org/project/tree-sitter-blood/"><img src="https://img.shields.io/pypi/pyversions/tree-sitter-blood.svg" alt="Python versions"></a>
   <a href="LICENSE"><img src="https://img.shields.io/pypi/l/tree-sitter-blood.svg" alt="License: MIT"></a>
 </p>
 
@@ -36,6 +35,12 @@ This repository is a fork of Anomaly's preview grammar
 (`editors/tree-sitter`), kept in sync with the language and extended with a
 packaged, installable Python binding so tools can parse `.blood` sources without
 building the grammar themselves.
+
+> **Built for [graphify](https://github.com/Graphify-Labs/graphify)**, a
+> code-to-graph tool that uses this grammar to turn a `.blood` codebase into a
+> queryable knowledge graph (functions, types, and the calls between them). The
+> grammar is standalone and MIT, so it is just as useful on its own for editor
+> integrations, linters, formatters, or any tool that needs to walk Blood code.
 
 ## Install
 
