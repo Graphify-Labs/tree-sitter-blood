@@ -112,6 +112,13 @@ To regenerate the parser after editing `grammar.js`:
 tree-sitter generate
 ```
 
+## Related
+
+- [blood-vectors](https://github.com/monerostar/blood-vectors) -- a versioned
+  fixture corpus of small Blood programs for grammar commit e0e3c10:
+  mechanical expected parse trees, captured `blood check` / `blood lint`
+  outcomes at blood 0.0.26, a stdlib loader, and checksums.
+
 ## License
 
 MIT. This grammar is a fork of the Blood tree-sitter grammar by Anomaly, used
